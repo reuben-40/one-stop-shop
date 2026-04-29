@@ -23,7 +23,7 @@ import NotFound from "./pages/NotFound";
 import SignUp from "./pages/SignUp";
 
 const queryClient = new QueryClient();
-const API = "http://192.168.100.8:5000";
+const API = "http://192.168.100.30:5001";
 
 export default function App() {
   const [isLoggedIn, setIsLoggedIn] = useState(false);
