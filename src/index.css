@@ -1,0 +1,152 @@
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700;900&family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Design System — Shopify Express
+   Dark navy base with cyan/turquoise accent.
+   All colors HSL.
+*/
+
+@layer base {
+  :root {
+    --background: 216 28% 12%;
+    --foreground: 180 100% 95%;
+
+    --card: 216 28% 16%;
+    --card-foreground: 180 100% 95%;
+
+    --popover: 216 28% 14%;
+    --popover-foreground: 180 100% 95%;
+
+    --primary: 168 100% 50%;
+    --primary-foreground: 216 28% 7%;
+
+    --secondary: 216 28% 20%;
+    --secondary-foreground: 180 60% 85%;
+
+    --muted: 216 20% 22%;
+    --muted-foreground: 210 15% 60%;
+
+    --accent: 168 80% 45%;
+    --accent-foreground: 216 28% 7%;
+
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 216 20% 24%;
+    --input: 216 20% 24%;
+    --ring: 168 100% 50%;
+
+    --radius: 0.75rem;
+
+    /* Custom tokens */
+    --surface-elevated: 216 28% 18%;
+    --glow-primary: 168 100% 50%;
+    --nav-height: 5rem;
+
+    --sidebar-background: 216 28% 10%;
+    --sidebar-foreground: 180 100% 95%;
+    --sidebar-primary: 168 100% 50%;
+    --sidebar-primary-foreground: 216 28% 7%;
+    --sidebar-accent: 216 28% 20%;
+    --sidebar-accent-foreground: 180 100% 95%;
+    --sidebar-border: 216 20% 24%;
+    --sidebar-ring: 168 100% 50%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground font-body antialiased;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    @apply font-display;
+  }
+}
+
+@layer components {
+  /* Glow button effect */
+  .btn-glow {
+    @apply relative overflow-hidden;
+    box-shadow: 0 0 20px hsl(var(--glow-primary) / 0.3);
+    transition: box-shadow 0.3s ease, transform 0.2s ease;
+  }
+  .btn-glow:hover {
+    box-shadow: 0 0 35px hsl(var(--glow-primary) / 0.5);
+    transform: translateY(-2px);
+  }
+
+  /* Card hover lift */
+  .card-hover {
+    transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.3s ease;
+  }
+  .card-hover:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 20px 40px hsl(216 28% 5% / 0.5);
+  }
+
+  /* Section fade-in animation */
+  .fade-up {
+    animation: fadeUp 0.6s ease-out forwards;
+    opacity: 0;
+  }
+
+  /* Gradient text */
+  .text-gradient {
+    background: linear-gradient(135deg, hsl(var(--primary)), hsl(168 60% 70%));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  /* Subtle grid pattern overlay */
+  .grid-pattern {
+    background-image: 
+      linear-gradient(hsl(var(--border) / 0.3) 1px, transparent 1px),
+      linear-gradient(90deg, hsl(var(--border) / 0.3) 1px, transparent 1px);
+    background-size: 60px 60px;
+  }
+
+  /* Scrollbar styling */
+  ::-webkit-scrollbar {
+    width: 8px;
+  }
+  ::-webkit-scrollbar-track {
+    background: hsl(var(--background));
+  }
+  ::-webkit-scrollbar-thumb {
+    background: hsl(var(--muted));
+    border-radius: 4px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: hsl(var(--primary) / 0.5);
+  }
+}
+
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes slideIn {
+  from { opacity: 0; transform: translateX(-30px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes pulse-glow {
+  0%, 100% { box-shadow: 0 0 15px hsl(var(--glow-primary) / 0.2); }
+  50% { box-shadow: 0 0 30px hsl(var(--glow-primary) / 0.4); }
+}
