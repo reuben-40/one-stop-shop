@@ -3,7 +3,9 @@ import { useState, useEffect } from "react";
 import logo from "@/assets/logo.png";
 import { Calendar } from "lucide-react"
 
-const API = "http://192.168.100.30:5001";
+const API = import.meta.env.VITE_API_URL;
+
+
 
 interface SignUpProps {
     setIsLoggedIn: (val: boolean) => void;

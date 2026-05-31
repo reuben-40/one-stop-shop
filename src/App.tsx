@@ -21,26 +21,22 @@ import AboutPage from "./pages/AboutPage";
 import SearchPage from "./pages/SearchPage";
 import NotFound from "./pages/NotFound";
 import SignUp from "./pages/SignUp";
+import OrderHistoryPage from "./pages/OrderHistoryPage";
 
 const queryClient = new QueryClient();
-const API = "http://192.168.100.30:5001";
+const API = import.meta.env.VITE_API_URL;
 
 export default function App() {
   const [isLoggedIn, setIsLoggedIn] = useState(false);
 
   useEffect(() => {
-    // Derive login state synchronously from localStorage first —
-    // this means the app renders immediately with the correct auth state
-    // without waiting for a network round-trip.
     const token = localStorage.getItem("token");
     if (token) setIsLoggedIn(true);
 
-    // Optionally validate the token in the background.
-    // If the server says it's expired, log the user out silently.
     if (!token) return;
 
     const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 5000); // 5 s safety net
+    const timeout = setTimeout(() => controller.abort(), 5000);
 
     fetch(`${API}/api/me`, {
       method: "GET",
@@ -49,14 +45,12 @@ export default function App() {
     })
       .then((res) => {
         if (!res.ok) {
-          // Token rejected by server — clear it
           localStorage.removeItem("token");
           setIsLoggedIn(false);
         }
       })
       .catch(() => {
-        // Network error or timeout — keep the user logged in
-        // (optimistic: don't punish them for a slow server)
+        // Network error or timeout — keep user logged in optimistically
       })
       .finally(() => clearTimeout(timeout));
 
@@ -66,7 +60,6 @@ export default function App() {
     };
   }, []);
 
-  // No loading gate — renders immediately using localStorage state.
   return (
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>
@@ -79,10 +72,14 @@ export default function App() {
               <Route path="/" element={<Index />} />
               <Route path="/category/:slug" element={<CategoryPage />} />
 
-              {/* Auth-guarded cart route */}
+              {/* Auth-guarded routes */}
               <Route
                 path="/cart"
                 element={isLoggedIn ? <CartPage /> : <Navigate to="/signup" replace />}
+              />
+              <Route
+                path="/orders"
+                element={isLoggedIn ? <OrderHistoryPage /> : <Navigate to="/signup" replace />}
               />
 
               <Route path="/about" element={<AboutPage />} />

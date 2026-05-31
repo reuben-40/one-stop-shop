@@ -1,18 +1,30 @@
-import { createContext, useContext, useState, type ReactNode } from "react";
-import type { Product } from "@/data/products";
+/* ==========================================
+   CART CONTEXT
+   Manages local cart state (add, remove, update, clear).
+   Stock is deducted on the backend only at checkout.
+   ========================================== */
 
-interface CartItem extends Product {
+import { createContext, useContext, useState } from "react";
+import type { ReactNode } from "react";
+
+
+export interface CartItem {
+  id:       number;
+  name:     string;
+  price:    number;
   quantity: number;
+  image:    string;
+  stock:    number; // max purchasable — enforced in addToCart
 }
 
 interface CartContextType {
-  items: CartItem[];
-  addToCart: (product: Product) => void;
-  removeFromCart: (productId: string) => void;
-  updateQuantity: (productId: string, quantity: number) => void;
-  clearCart: () => void;
-  totalItems: number;
-  totalPrice: number;
+  items:          CartItem[];
+  addToCart:      (product: CartItem) => void;
+  removeFromCart: (id: number) => void;
+  updateQuantity: (id: number, quantity: number) => void;
+  clearCart:      () => void;
+  totalPrice:     number;
+  totalItems:     number;
 }
 
 const CartContext = createContext<CartContextType | undefined>(undefined);
@@ -20,46 +32,46 @@ const CartContext = createContext<CartContextType | undefined>(undefined);
 export const CartProvider = ({ children }: { children: ReactNode }) => {
   const [items, setItems] = useState<CartItem[]>([]);
 
-  const addToCart = (product: Product) => {
-    setItems((prev) => {
-      const existing = prev.find((item) => item.id === product.id);
+  const addToCart = (product: CartItem) => {
+    setItems(prev => {
+      const existing = prev.find(i => i.id === product.id);
       if (existing) {
-        return prev.map((item) =>
-          item.id === product.id ? { ...item, quantity: item.quantity + 1 } : item
-        );
+        // Don't exceed available stock
+        const newQty = Math.min(existing.quantity + 1, product.stock);
+        return prev.map(i => i.id === product.id ? { ...i, quantity: newQty } : i);
       }
       return [...prev, { ...product, quantity: 1 }];
     });
   };
 
-  const removeFromCart = (productId: string) => {
-    setItems((prev) => prev.filter((item) => item.id !== productId));
+  const removeFromCart = (id: number) => {
+    setItems(prev => prev.filter(i => i.id !== id));
   };
 
-  const updateQuantity = (productId: string, quantity: number) => {
-    if (quantity <= 0) {
-      removeFromCart(productId);
-    } else {
-      setItems((prev) =>
-        prev.map((item) => item.id === productId ? { ...item, quantity } : item)
-      );
-    }
+  const updateQuantity = (id: number, quantity: number) => {
+    if (quantity < 1) { removeFromCart(id); return; }
+    setItems(prev =>
+      prev.map(i => {
+        if (i.id !== id) return i;
+        return { ...i, quantity: Math.min(quantity, i.stock) };
+      })
+    );
   };
 
   const clearCart = () => setItems([]);
 
-  const totalItems = items.reduce((sum, item) => sum + item.quantity, 0);
-  const totalPrice = items.reduce((sum, item) => sum + item.price * item.quantity, 0);
+  const totalPrice = items.reduce((sum, i) => sum + i.price * i.quantity, 0);
+  const totalItems = items.reduce((sum, i) => sum + i.quantity, 0);
 
   return (
-    <CartContext.Provider value={{ items, addToCart, removeFromCart, updateQuantity, clearCart, totalItems, totalPrice }}>
+    <CartContext.Provider value={{ items, addToCart, removeFromCart, updateQuantity, clearCart, totalPrice, totalItems }}>
       {children}
     </CartContext.Provider>
   );
 };
 
 export const useCart = () => {
-  const context = useContext(CartContext);
-  if (!context) throw new Error("useCart must be used within a CartProvider");
-  return context;
+  const ctx = useContext(CartContext);
+  if (!ctx) throw new Error("useCart must be used within a CartProvider");
+  return ctx;
 };

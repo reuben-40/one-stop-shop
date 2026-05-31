@@ -45,6 +45,9 @@ const Navbar = () => {
           <Link to="/signup" className="text-sm font-medium text-foreground/80 hover:text-primary transition-colors">
             Sign Up
           </Link>
+          <Link to="/OrderHistory" className="text-sm font-medium text-foreground/80 hover:text-primary transition-colors">
+            Order History
+          </Link>
         </div>
 
         {/* -- Right section: search, cart, mobile menu -- */}
